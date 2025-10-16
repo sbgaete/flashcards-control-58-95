@@ -1,0 +1,2112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>200 Flashcards Editables</title>
+    <style>
+        body {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #c8e6c9 0%, #a8d8a8 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: white;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            color: rgba(255,255,255,0.9);
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 2px solid rgba(255,255,255,0.3);
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .btn:hover {
+            background: rgba(255,255,255,0.3);
+            border-color: rgba(255,255,255,0.5);
+            transform: translateY(-2px);
+        }
+
+        .mode-toggle {
+            background: linear-gradient(135deg, #ffd6e8 0%, #d4f1f7 100%);
+            border-color: rgba(255,255,255,0.4);
+        }
+
+        .search-box {
+            background: rgba(255,255,255,0.2);
+            border: 2px solid rgba(255,255,255,0.3);
+            padding: 10px 15px;
+            border-radius: 25px;
+            color: white;
+            font-size: 14px;
+            width: 250px;
+            backdrop-filter: blur(10px);
+        }
+
+        .search-box::placeholder {
+            color: rgba(255,255,255,0.7);
+        }
+
+        /* Modo Grid */
+        .grid-mode {
+            display: block;
+        }
+
+        .grid-mode.hidden {
+            display: none;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .flashcard {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            height: 200px;
+            perspective: 1000px;
+        }
+
+        .flashcard:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 35px rgba(0,0,0,0.2);
+        }
+
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+
+        .flashcard.flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .card-front {
+            background: linear-gradient(135deg, #ffd6e8 0%, #ffe4f0 100%);
+        }
+
+        .card-back {
+            background: linear-gradient(135deg, #d4f1f7 0%, #e8f8fc 100%);
+            transform: rotateY(180deg);
+        }
+
+        .card-content {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: transparent;
+            font-size: 16px;
+            font-weight: 500;
+            color: #333;
+            text-align: center;
+            resize: none;
+            outline: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            padding: 10px;
+            transition: background 0.3s ease;
+        }
+
+        .card-content:focus {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .card-number {
+            position: absolute;
+            top: 10px;
+            left: 15px;
+            background: rgba(0,0,0,0.1);
+            color: #333;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .flip-indicator {
+            position: absolute;
+            bottom: 10px;
+            right: 15px;
+            background: rgba(0,0,0,0.1);
+            color: #333;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        /* Modo Estudio */
+        .study-mode {
+            display: none;
+            max-width: 600px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .study-mode.active {
+            display: block;
+        }
+
+        .study-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+            height: 400px;
+            perspective: 1000px;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .study-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+
+        .study-card.flipped .study-card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .study-card-front, .study-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            box-sizing: border-box;
+            cursor: pointer;
+        }
+
+        .study-card-front {
+            background: linear-gradient(135deg, #ffd6e8 0%, #ffe4f0 100%);
+            color: white;
+        }
+
+        .study-card-back {
+            background: linear-gradient(135deg, #d4f1f7 0%, #e8f8fc 100%);
+            color: white;
+            transform: rotateY(180deg);
+        }
+
+        .study-content {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: transparent;
+            font-size: 20px;
+            font-weight: 500;
+            color: inherit;
+            text-align: center;
+            resize: none;
+            outline: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 15px;
+            padding: 20px;
+            transition: background 0.3s ease;
+        }
+
+        .study-content:focus {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .study-card-number {
+            position: absolute;
+            top: 20px;
+            left: 25px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .study-flip-indicator {
+            position: absolute;
+            bottom: 20px;
+            right: 25px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .navigation-controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .nav-btn {
+            background: linear-gradient(135deg, #ffd6e8 0%, #d4f1f7 100%);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .card-counter {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 600;
+            backdrop-filter: blur(10px);
+        }
+
+        .stats {
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            color: white;
+            margin-top: 30px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin-top: 15px;
+        }
+
+        .stat-item {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+                gap: 15px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .search-box {
+                width: 100%;
+                max-width: 300px;
+            }
+
+            .study-card {
+                height: 350px;
+            }
+
+            .navigation-controls {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📚 Mis 250 Flashcards</h1>
+            <p class="subtitle">Haz clic en cualquier tarjeta para editarla • Clic en el centro para voltearla</p>
+        </header>
+
+        <main>
+            <div class="controls">
+                <button class="btn mode-toggle" onclick="toggleMode()">📖 Modo Estudio</button>
+                <button class="btn" onclick="resetAllCards()">🔄 Reiniciar Todo</button>
+                <button class="btn" onclick="exportData()">💾 Exportar Datos</button>
+                <button class="btn" onclick="importData()">📁 Importar Datos</button>
+                <input type="text" class="search-box" placeholder="🔍 Buscar en las tarjetas..." oninput="searchCards(this.value)">
+            </div>
+
+            <!-- Modo Grid -->
+            <div class="grid-mode" id="grid-mode">
+                <div class="grid" id="flashcards-grid"></div>
+            </div>
+
+            <!-- Modo Estudio -->
+            <div class="study-mode" id="study-mode">
+                <div class="navigation-controls">
+                    <button class="nav-btn" id="prev-btn" onclick="previousCard()">⬅️ Anterior</button>
+                    <div class="card-counter" id="card-counter">1 / 250</div>
+                    <button class="nav-btn" id="next-btn" onclick="nextCard()">Siguiente ➡️</button>
+                </div>
+
+                <div class="study-card" id="study-card">
+                    <div class="study-card-inner">
+                        <div class="study-card-front">
+                            <div class="study-card-number" id="study-card-number">#1</div>
+                            <textarea 
+                                class="study-content" 
+                                id="study-front-content"
+                                placeholder="Haz clic para escribir la pregunta..."
+                                onclick="event.stopPropagation()"
+                            ></textarea>
+                            <div class="study-flip-indicator">Frente - Clic para voltear</div>
+                        </div>
+                        <div class="study-card-back">
+                            <div class="study-card-number" id="study-card-number-back">#1</div>
+                            <textarea 
+                                class="study-content" 
+                                id="study-back-content"
+                                placeholder="Haz clic para escribir la respuesta..."
+                                onclick="event.stopPropagation()"
+                            ></textarea>
+                            <div class="study-flip-indicator">Reverso - Clic para voltear</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="navigation-controls">
+                    <button class="nav-btn" onclick="goToFirst()">⏮️ Primera</button>
+                    <button class="nav-btn" onclick="goToRandom()">🎲 Aleatoria</button>
+                    <button class="nav-btn" onclick="goToLast()">⏭️ Última</button>
+                </div>
+            </div>
+
+            <div class="stats">
+                <h3>📊 Estadísticas</h3>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-number" id="visible-cards">213</div>
+                        <div class="stat-label">Tarjetas Visibles</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" id="total-cards">250</div>
+                        <div class="stat-label">Total Disponibles</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" id="empty-slots">37</div>
+                        <div class="stat-label">Espacios Libres</div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        let flashcards = [];
+        let filteredCards = [];
+        let currentCardIndex = 0;
+        let isStudyMode = false;
+
+        // Inicializar las 250 flashcards
+        function initializeCards() {
+            const savedCards = localStorage.getItem('flashcards-data');
+            if (savedCards) {
+                flashcards = JSON.parse(savedCards);
+            } else {
+                flashcards = [];
+                
+                // Contenido predefinido para las primeras 21 tarjetas
+                const predefinedCards = [
+                    {
+                        id: 1,
+                        front: 'Límite superior de la región abdominal',
+                        back: 'Respuesta corta: Diafragma: xifoides (ant.), cartílagos 7–10 y costillas 11–12 (lat.), T12 y lumbares altas (post.)\n\nRespuesta larga: El límite superior del abdomen está dado por el diafragma, que actúa como techo. Se inserta en el proceso xifoides, los cartílagos costales 7–10 y las costillas 11–12, además de la vértebra T12 y las superiores lumbares. (p.59)',
+                        edited: true
+                    },
+                    {
+                        id: 2,
+                        front: 'Límite inferior de la región abdominal',
+                        back: 'Respuesta corta: Estrecho superior pélvico\n\nRespuesta larga: Marca la separación entre abdomen y pelvis: sínfisis del pubis (anterior), pecten del pubis/línea arqueada (lateral), ala del sacro (posterolateral) y promontorio del sacro (posterior). (p.59)',
+                        edited: true
+                    },
+                    {
+                        id: 3,
+                        front: 'Pared anterolateral del abdomen: capas',
+                        back: 'Respuesta corta: Piel → Camper/Scarpa → OE/OI/TA → vaina del recto → fascia transversalis → grasa extraperitoneal → peritoneo\n\nRespuesta larga: De superficial a profundo: piel, fascia superficial (Camper y Scarpa), músculos oblicuos externo e interno, transverso del abdomen, vaina del recto, fascia transversalis, tejido extraperitoneal y peritoneo parietal. (p.59–60)',
+                        edited: true
+                    },
+                    {
+                        id: 4,
+                        front: 'Pared posterior del abdomen',
+                        back: 'Respuesta corta: Psoas, cuadrado lumbar, ilíaco, fascia toracolumbar, diafragma\n\nRespuesta larga: Constituida por psoas mayor y menor, cuadrado lumbar e ilíaco. Todos cubiertos por la fascia toracolumbar. El diafragma constituye el techo de esta pared. (p.63)',
+                        edited: true
+                    },
+                    {
+                        id: 5,
+                        front: 'Pared anterolateral: inervación',
+                        back: 'Respuesta corta: T7–T11, T12 (subcostal), L1 (iliohipogástrico e ilioinguinal)\n\nRespuesta larga: La inervación sensitiva y motora de la pared anterolateral proviene de los nervios toracoabdominales (T7–T11), subcostal (T12) e iliohipogástrico e ilioinguinal (L1). (p.60–61)',
+                        edited: true
+                    },
+                    {
+                        id: 6,
+                        front: 'Pared anterolateral: irrigación',
+                        back: 'Respuesta corta: Epigástricas sup./inf., circunfleja ilíaca profunda\n\nRespuesta larga: La irrigación principal procede de las arterias epigástricas superior e inferior y de la circunfleja ilíaca profunda, anastomosadas entre sí en la vaina del recto. (p.61)',
+                        edited: true
+                    },
+                    {
+                        id: 7,
+                        front: 'Nueve regiones del abdomen',
+                        back: 'Respuesta corta: Hipocondrios, epigastrio, flancos, mesogastrio, fosas ilíacas, hipogastrio\n\nRespuesta larga: Se delimitan por dos líneas claviculares verticales y dos transversales (subcostal y transtubercular), formando nueve regiones: hipocondrios, epigastrio, flancos, mesogastrio, fosas ilíacas e hipogastrio. (p.60)',
+                        edited: true
+                    },
+                    {
+                        id: 8,
+                        front: 'Cuatro cuadrantes del abdomen',
+                        back: 'Respuesta corta: Superior derecho/izquierdo e inferior derecho/izquierdo\n\nRespuesta larga: Se delimitan por una línea vertical (mediana) y una horizontal (transumbilical), formando los cuadrantes superior derecho, superior izquierdo, inferior derecho e inferior izquierdo. (p.60)',
+                        edited: true
+                    },
+                    {
+                        id: 9,
+                        front: 'Dermatoma umbilical',
+                        back: 'Respuesta corta: T10\n\nRespuesta larga: La piel del ombligo corresponde al dermatoma T10, un punto de referencia clínico importante para identificar lesiones medulares o patologías viscerales. (p.60)',
+                        edited: true
+                    },
+                    {
+                        id: 10,
+                        front: 'Psoas mayor',
+                        back: 'Respuesta corta: Flexor de cadera; estabiliza columna\n\nRespuesta larga: Se origina en T12–L5 y termina en el trocánter menor del fémur. Junto al ilíaco forma el iliopsoas, potente flexor de la cadera y estabilizador de la columna lumbar. (p.63)',
+                        edited: true
+                    },
+                    {
+                        id: 11,
+                        front: 'Psoas menor',
+                        back: 'Respuesta corta: Ausente en 40% de personas\n\nRespuesta larga: Pequeño músculo anterior al psoas mayor, con función débil en flexión lumbar. Se inserta en los cuerpos vertebrales T12–L1 y la eminencia iliopectínea. (p.63)',
+                        edited: true
+                    },
+                    {
+                        id: 12,
+                        front: 'Cuadrado lumbar',
+                        back: 'Respuesta corta: Extiende e inclina el tronco; fija la 12ª costilla\n\nRespuesta larga: Va desde la cresta ilíaca hasta la 12ª costilla y las apófisis transversas de L1–L4. Su contracción unilateral inclina el tronco y bilateralmente extiende la columna. (p.63)',
+                        edited: true
+                    },
+                    {
+                        id: 13,
+                        front: 'Músculo ilíaco',
+                        back: 'Respuesta corta: Flexor de cadera\n\nRespuesta larga: Ocupa la fosa ilíaca; se une al psoas mayor para formar el iliopsoas, principal flexor de la articulación coxofemoral. (p.63)',
+                        edited: true
+                    },
+                    {
+                        id: 14,
+                        front: 'Conducto inguinal: límites',
+                        back: 'Respuesta corta: Ant: aponeurosis OE; Post: fascia transversalis; Techo: OI+TA; Piso: lig. inguinal\n\nRespuesta larga: Es un trayecto oblicuo entre el anillo inguinal profundo (fascia transversalis) y el superficial (OE). Sus paredes: anterior (OE), posterior (fascia transversalis), techo (arcos OI/TA) e inferior (ligamento inguinal). (p.68)',
+                        edited: true
+                    },
+                    {
+                        id: 15,
+                        front: 'Conducto inguinal: contenido',
+                        back: 'Respuesta corta: Cordón espermático (♂) o ligamento redondo (♀)\n\nRespuesta larga: En hombres contiene el cordón espermático; en mujeres, el ligamento redondo del útero. También pasa el ramo genital del nervio genitofemoral y el nervio ilioinguinal. (p.68–69)',
+                        edited: true
+                    },
+                    {
+                        id: 16,
+                        front: 'Hernia inguinal indirecta',
+                        back: 'Respuesta corta: Lateral a vasos epigástricos inferiores\n\nRespuesta larga: Ocurre cuando el contenido abdominal atraviesa el anillo inguinal profundo y sigue el trayecto del conducto inguinal. Es congénita o adquirida. (p.68–70)',
+                        edited: true
+                    },
+                    {
+                        id: 17,
+                        front: 'Hernia inguinal directa',
+                        back: 'Respuesta corta: Medial a vasos epigástricos inferiores\n\nRespuesta larga: Se produce por debilitamiento de la pared posterior del conducto inguinal, atravesando el triángulo de Hesselbach. Es más común en adultos mayores. (p.68–70)',
+                        edited: true
+                    },
+                    {
+                        id: 18,
+                        front: 'Peritoneo: definición',
+                        back: 'Respuesta corta: Serosa que tapiza paredes y vísceras abdominales\n\nRespuesta larga: El peritoneo es una membrana serosa con una hoja parietal que reviste la pared abdominal y una visceral que recubre las vísceras. Contiene líquido peritoneal que permite el deslizamiento. (p.71)',
+                        edited: true
+                    },
+                    {
+                        id: 19,
+                        front: 'Mesenterio',
+                        back: 'Respuesta corta: Doble hoja de peritoneo que une intestino con pared posterior\n\nRespuesta larga: Contiene vasos, nervios y linfáticos para las vísceras. Ejemplo: mesenterio del intestino delgado, mesocolon y mesosigmoide. (p.71–73)',
+                        edited: true
+                    },
+                    {
+                        id: 20,
+                        front: 'Ligamento falciforme',
+                        back: 'Respuesta corta: Une hígado a pared anterior\n\nRespuesta larga: Pliegue peritoneal que divide el hígado en lóbulos derecho e izquierdo. Contiene el ligamento redondo, resto de la vena umbilical obliterada. (p.71–73)',
+                        edited: true
+                    },
+                    {
+                        id: 21,
+                        front: 'Epiplón mayor',
+                        back: 'Respuesta corta: Pliegue peritoneal de cuatro hojas\n\nRespuesta larga: Desciende desde la curvatura mayor del estómago hasta el mesocolon transverso; cuelga como delantal que aísla procesos inflamatorios. (p.72–73)',
+                        edited: true
+                    },
+                    {
+                        id: 22,
+                        front: 'Bolsa omental (transcavidad)',
+                        back: 'Respuesta corta: Espacio peritoneal posterior al estómago\n\nRespuesta larga: Comunica con la cavidad mayor a través del foramen epiploico (de Winslow). Limitada por el hígado, duodeno, páncreas y estómago. (p.73–74)',
+                        edited: true
+                    },
+                    {
+                        id: 23,
+                        front: 'Foramen epiploico (de Winslow): límites',
+                        back: 'Respuesta corta: Ant: lig. hepatoduodenal; Post: VCI; Sup: lóbulo caudado; Inf: duodeno\n\nRespuesta larga: Es la comunicación entre la bolsa omental y la cavidad peritoneal mayor. Su borde anterior contiene la tríada portal. (p.73–74)',
+                        edited: true
+                    },
+                    {
+                        id: 24,
+                        front: 'Supramesocólica vs Inframesocólica',
+                        back: 'Respuesta corta: Respecto al mesocolon transverso\n\nRespuesta larga: La región supramesocólica incluye hígado, estómago, bazo y duodeno proximal; la inframesocólica contiene intestino delgado y colon. (p.74)',
+                        edited: true
+                    },
+                    {
+                        id: 25,
+                        front: 'Estómago: regiones',
+                        back: 'Respuesta corta: Cardias, fundus, cuerpo, antro, píloro\n\nRespuesta larga: El estómago presenta curvaturas mayor y menor, una incisura angular, esfínter pilórico y subdivisiones anatómicas: cardias, fundus, cuerpo, antro y píloro. (p.77)',
+                        edited: true
+                    },
+                    {
+                        id: 26,
+                        front: 'Estómago: lecho gástrico',
+                        back: 'Respuesta corta: Órganos retroestomacales\n\nRespuesta larga: Está formado por bazo, riñón y glándula suprarrenal izquierdos, páncreas, colon transverso y mesocolon. (p.77–78)',
+                        edited: true
+                    },
+                    {
+                        id: 27,
+                        front: 'Estómago: irrigación',
+                        back: 'Respuesta corta: Gástricas izq./der., gastroepiploicas izq./der., gástricas cortas\n\nRespuesta larga: La irrigación procede del tronco celíaco y sus ramas. Las gástricas mayor e inferior forman arcos en las curvaturas. Drenaje venoso hacia la vena porta. (p.78–79)',
+                        edited: true
+                    },
+                    {
+                        id: 28,
+                        front: 'Estómago: drenaje venoso',
+                        back: 'Respuesta corta: A través de venas gástricas y gastroepiploicas hacia la porta\n\nRespuesta larga: Las venas gástricas drenan en la porta directamente; las gastroepiploicas lo hacen a través de las venas esplénica y mesentérica superior. (p.79)',
+                        edited: true
+                    },
+                    {
+                        id: 29,
+                        front: 'Hígado: lóbulos',
+                        back: 'Respuesta corta: Derecho e izquierdo separados por ligamento falciforme\n\nRespuesta larga: Presenta cara diafragmática y visceral. El ligamento falciforme divide externamente ambos lóbulos; la cara visceral muestra impresiones de órganos vecinos. (p.80–81)',
+                        edited: true
+                    },
+                    {
+                        id: 30,
+                        front: 'Ligamentos hepáticos',
+                        back: 'Respuesta corta: Falciforme, coronario, triangulares y redondo\n\nRespuesta larga: Son repliegues peritoneales que fijan el hígado al diafragma y pared anterior. El ligamento redondo es vestigio de la vena umbilical. (p.80–82)',
+                        edited: true
+                    },
+                    {
+                        id: 31,
+                        front: 'Área desnuda del hígado',
+                        back: 'Respuesta corta: Zona sin peritoneo en cara posterior\n\nRespuesta larga: Parte de la cara diafragmática donde el hígado contacta directamente con el diafragma, limitada por los ligamentos coronarios. (p.81)',
+                        edited: true
+                    },
+                    {
+                        id: 32,
+                        front: 'Porta hepatis (tríada portal)',
+                        back: 'Respuesta corta: Conducto hepático común, arteria hepática propia, vena porta\n\nRespuesta larga: Situado en la cara visceral del hígado; permite la entrada de vasos y salida de conductos biliares. Forma la tríada portal junto a conductos linfáticos y nervios. (p.81–83)',
+                        edited: true
+                    },
+                    {
+                        id: 33,
+                        front: 'Vesícula biliar: partes',
+                        back: 'Respuesta corta: Fondo, cuerpo y cuello\n\nRespuesta larga: Reservorio de bilis unido a la vía biliar por el conducto cístico. El cuello presenta la válvula espiral de Heister que regula el paso de bilis. (p.89–90)',
+                        edited: true
+                    },
+                    {
+                        id: 34,
+                        front: 'Conducto colédoco',
+                        back: 'Respuesta corta: Unión de hepático común y cístico\n\nRespuesta larga: Conduce la bilis desde el hígado y vesícula hasta el duodeno. Se une al conducto pancreático para formar la ampolla de Vater que desemboca en la papila mayor. (p.90–91)',
+                        edited: true
+                    },
+                    {
+                        id: 35,
+                        front: 'Ampolla hepatopancreática (Vater)',
+                        back: 'Respuesta corta: Unión colédoco + pancreático\n\nRespuesta larga: Desemboca en la papila mayor del duodeno. Rodeada por el esfínter de Oddi, regula el paso de bilis y jugo pancreático. (p.91–92)',
+                        edited: true
+                    },
+                    {
+                        id: 36,
+                        front: 'Duodeno: porciones',
+                        back: 'Respuesta corta: Superior, descendente, horizontal, ascendente\n\nRespuesta larga: Primer tramo del intestino delgado, en forma de "C". Rodea la cabeza del páncreas; su porción descendente contiene las papilas mayor y menor. (p.92)',
+                        edited: true
+                    },
+                    {
+                        id: 37,
+                        front: 'Flexura duodenoyeyunal',
+                        back: 'Respuesta corta: Sostenida por músculo de Treitz\n\nRespuesta larga: Marca el final del duodeno y el inicio del yeyuno; fijada por el ligamento suspensorio del duodeno o músculo de Treitz. (p.92–93)',
+                        edited: true
+                    },
+                    {
+                        id: 38,
+                        front: 'Páncreas: partes',
+                        back: 'Respuesta corta: Cabeza, cuello, cuerpo y cola\n\nRespuesta larga: Glándula retroperitoneal, salvo la cola que alcanza el hilio esplénico. La cabeza está rodeada por el duodeno. (p.93)',
+                        edited: true
+                    },
+                    {
+                        id: 39,
+                        front: 'Páncreas: relaciones vasculares',
+                        back: 'Respuesta corta: Vena porta detrás del cuello; arteria esplénica en borde superior\n\nRespuesta larga: La vena esplénica y la mesentérica superior confluyen detrás del cuello pancreático formando la vena porta. La arteria esplénica recorre su borde superior. (p.93–94)',
+                        edited: true
+                    },
+                    {
+                        id: 40,
+                        front: 'Cola del páncreas',
+                        back: 'Respuesta corta: Se dirige al hilio esplénico\n\nRespuesta larga: Es la única porción intraperitoneal del páncreas, en contacto con el bazo a través del ligamento esplenorrenal. (p.93)',
+                        edited: true
+                    },
+                    {
+                        id: 41,
+                        front: 'Bazo: ubicación',
+                        back: 'Respuesta corta: Hipocondrio izquierdo, eje de la 10ª costilla\n\nRespuesta larga: Órgano intraperitoneal blando, recubierto por cápsula fibrosa. Se relaciona con diafragma, estómago, riñón y flexura cólica izquierda. (p.94)',
+                        edited: true
+                    },
+                    {
+                        id: 42,
+                        front: 'Bazo: vasos',
+                        back: 'Respuesta corta: Arteria y vena esplénicas\n\nRespuesta larga: La arteria esplénica (rama del tronco celíaco) penetra en el hilio; la vena esplénica drena hacia la porta. (p.94–95)',
+                        edited: true
+                    },
+                    {
+                        id: 43,
+                        front: 'Ligamento gastroesplénico',
+                        back: 'Respuesta corta: Une bazo con curvatura mayor\n\nRespuesta larga: Contiene vasos gástricos cortos y arteria gastroepiploica izquierda. Conecta el bazo con el estómago. (p.94)',
+                        edited: true
+                    },
+                    {
+                        id: 44,
+                        front: 'Ligamento esplenorrenal',
+                        back: 'Respuesta corta: Une bazo con riñón izquierdo\n\nRespuesta larga: Pliegue peritoneal que contiene la arteria y vena esplénicas junto a la cola del páncreas; conecta el hilio esplénico con la cara anterior del riñón izquierdo. (p.94)',
+                        edited: true
+                    },
+                    {
+                        id: 45,
+                        front: 'Irrigación del páncreas',
+                        back: 'Respuesta corta: Arterias pancreáticas (esplénica, gastroduodenal, mesentérica sup.)\n\nRespuesta larga: El páncreas recibe ramas de la arteria esplénica (pancreáticas dorsales y magna), de la gastroduodenal (pancreatoduodenales) y de la mesentérica superior. (p.93–94)',
+                        edited: true
+                    },
+                    {
+                        id: 46,
+                        front: 'Drenaje venoso del páncreas',
+                        back: 'Respuesta corta: Venas pancreáticas → esplénica y mesentérica superior → porta\n\nRespuesta larga: Las venas del páncreas desembocan en la vena esplénica y mesentérica superior, que forman la porta hepática detrás del cuello pancreático. (p.93–94)',
+                        edited: true
+                    },
+                    {
+                        id: 47,
+                        front: 'Relación páncreas-duodeno',
+                        back: 'Respuesta corta: Duodeno rodea la cabeza pancreática\n\nRespuesta larga: La cabeza del páncreas encaja en la "C" duodenal; el colédoco y el conducto pancreático principal atraviesan la cabeza y desembocan juntos en la papila mayor. (p.92–93)',
+                        edited: true
+                    },
+                    {
+                        id: 48,
+                        front: 'Duodeno: papila mayor',
+                        back: 'Respuesta corta: Desembocadura del colédoco y conducto pancreático principal\n\nRespuesta larga: En la segunda porción del duodeno; está controlada por el esfínter de Oddi, que regula el paso de bilis y jugo pancreático hacia la luz intestinal. (p.92)',
+                        edited: true
+                    },
+                    {
+                        id: 49,
+                        front: 'Duodeno: papila menor',
+                        back: 'Respuesta corta: Desemboca conducto pancreático accesorio\n\nRespuesta larga: En la porción descendente del duodeno, superior a la papila mayor; no siempre está presente. (p.92)',
+                        edited: true
+                    },
+                    {
+                        id: 50,
+                        front: 'Músculo de Treitz',
+                        back: 'Respuesta corta: Suspensor del duodeno\n\nRespuesta larga: Banda fibromuscular que fija la flexura duodenoyeyunal al diafragma, manteniendo el ángulo entre duodeno y yeyuno. (p.92–93)',
+                        edited: true
+                    },
+                    {
+                        id: 51,
+                        front: 'Flexura cólica izquierda',
+                        back: 'Respuesta corta: Relación con bazo y diafragma\n\nRespuesta larga: También llamada "flexura esplénica", se sitúa más alta y posterior que la derecha, en contacto con el bazo y sostenida por el ligamento frenocólico. (p.95)',
+                        edited: true
+                    },
+                    {
+                        id: 52,
+                        front: 'Ligamento frenocólico',
+                        back: 'Respuesta corta: Une flexura cólica izquierda al diafragma\n\nRespuesta larga: Limita el ascenso del bazo y ayuda a mantener la flexura izquierda del colon en posición. (p.95)',
+                        edited: true
+                    },
+                    {
+                        id: 53,
+                        front: 'Ciego: ubicación',
+                        back: 'Respuesta corta: Fosa iliaca derecha\n\nRespuesta larga: Primer segmento del colon, intraperitoneal, situado inferior a la válvula ileocecal; recibe el íleon y da origen al apéndice vermiforme. (referencia topográfica abdominal)',
+                        edited: true
+                    },
+                    {
+                        id: 54,
+                        front: 'Apéndice vermiforme',
+                        back: 'Respuesta corta: Tubo linfoide unido al ciego\n\nRespuesta larga: Su base se ubica en el punto de McBurney. Función inmunológica por su abundante tejido linfoide; irrigado por la arteria apendicular (rama de la ileocólica).',
+                        edited: true
+                    },
+                    {
+                        id: 55,
+                        front: 'Colon ascendente',
+                        back: 'Respuesta corta: Retroperitoneal, del ciego a la flexura hepática\n\nRespuesta larga: Discurre a lo largo del flanco derecho. Está en contacto posterior con riñón derecho y anteriormente con asas del intestino delgado. (continuidad anatómica del tubo digestivo)',
+                        edited: true
+                    },
+                    {
+                        id: 56,
+                        front: 'Colon transverso',
+                        back: 'Respuesta corta: Intraperitoneal, entre flexuras hepática y esplénica\n\nRespuesta larga: Suspendido por el mesocolon transverso; se relaciona con el estómago, hígado y vesícula biliar (por arriba) y el intestino delgado (por abajo).',
+                        edited: true
+                    },
+                    {
+                        id: 57,
+                        front: 'Colon descendente',
+                        back: 'Respuesta corta: Retroperitoneal, del bazo a la fosa iliaca izquierda\n\nRespuesta larga: Situado en el flanco izquierdo, cubierto por peritoneo en su cara anterior; posterior a él se hallan el riñón izquierdo y los vasos ilíacos.',
+                        edited: true
+                    },
+                    {
+                        id: 58,
+                        front: 'Colon sigmoide',
+                        back: 'Respuesta corta: En fosa iliaca izquierda\n\nRespuesta larga: Porción final del colon, intraperitoneal y móvil, unido a la pared posterior por el mesosigmoide. Conduce al recto a nivel de S3.',
+                        edited: true
+                    },
+                    {
+                        id: 59,
+                        front: 'Recto',
+                        back: 'Respuesta corta: Retroperitoneal; unión rectosigmoidea a nivel de S3\n\nRespuesta larga: Parte terminal del tubo digestivo; carece de tenias y haustras. Su porción superior está cubierta por peritoneo, la inferior no.',
+                        edited: true
+                    },
+                    {
+                        id: 60,
+                        front: 'Canal anal',
+                        back: 'Respuesta corta: 3–4 cm; esfínteres interno y externo\n\nRespuesta larga: La mucosa presenta columnas anales y la línea pectínea. Por encima, drenaje portal; por debajo, sistémico. Controlado por esfínteres voluntario e involuntario.',
+                        edited: true
+                    },
+                    {
+                        id: 61,
+                        front: 'Mesocolon transverso',
+                        back: 'Respuesta corta: Fija el colon transverso a la pared posterior\n\nRespuesta larga: Doble hoja peritoneal que separa la cavidad supramesocólica de la inframesocólica. Contiene vasos del colon transverso.',
+                        edited: true
+                    },
+                    {
+                        id: 62,
+                        front: 'Mesenterio del intestino delgado',
+                        back: 'Respuesta corta: Une yeyuno e íleon a la pared posterior\n\nRespuesta larga: Se extiende oblicuamente desde la flexura duodenoyeyunal hasta la fosa iliaca derecha; conduce los vasos mesentéricos superiores.',
+                        edited: true
+                    },
+                    {
+                        id: 63,
+                        front: 'Irrigación del intestino delgado',
+                        back: 'Respuesta corta: Arteria mesentérica superior\n\nRespuesta larga: Da ramas yeyunales e ileales, que forman arcadas y vasa recta antes de llegar a la pared intestinal.',
+                        edited: true
+                    },
+                    {
+                        id: 64,
+                        front: 'Drenaje venoso del intestino delgado',
+                        back: 'Respuesta corta: Venas mesentéricas → porta\n\nRespuesta larga: Las venas yeyunales e ileales drenan en la vena mesentérica superior, que junto con la esplénica forma la vena porta.',
+                        edited: true
+                    },
+                    {
+                        id: 65,
+                        front: 'Irrigación del colon',
+                        back: 'Respuesta corta: Mesentérica superior e inferior\n\nRespuesta larga: La mesentérica superior irriga ciego, colon ascendente y 2/3 derechos del transverso; la inferior, el tercio izquierdo del transverso, descendente, sigmoide y parte superior del recto.',
+                        edited: true
+                    },
+                    {
+                        id: 66,
+                        front: 'Anastomosis marginal del colon',
+                        back: 'Respuesta corta: Conexión entre ramas de mesentéricas superior e inferior\n\nRespuesta larga: Arteria continua a lo largo del borde mesentérico del colon; mantiene irrigación colateral ante oclusiones.',
+                        edited: true
+                    },
+                    {
+                        id: 67,
+                        front: 'Venas del colon',
+                        back: 'Respuesta corta: Homónimas a las arterias; drenan en la porta\n\nRespuesta larga: Las venas mesentéricas superior e inferior, junto con la esplénica, forman el sistema porta hepático.',
+                        edited: true
+                    },
+                    {
+                        id: 68,
+                        front: 'Linfáticos intestinales',
+                        back: 'Respuesta corta: Quilíferos → tronco intestinal → cisterna del quilo\n\nRespuesta larga: Drenan la grasa y proteínas absorbidas hacia el sistema linfático central, llegando finalmente al conducto torácico.',
+                        edited: true
+                    },
+                    {
+                        id: 69,
+                        front: 'Nervios del abdomen: plexos',
+                        back: 'Respuesta corta: Celíaco, mesentéricos, hipogástricos\n\nRespuesta larga: Las vísceras abdominales están inervadas por el sistema nervioso autónomo mediante plexos simpáticos y parasimpáticos que siguen los vasos arteriales principales.',
+                        edited: true
+                    },
+                    {
+                        id: 70,
+                        front: 'Tronco celíaco',
+                        back: 'Respuesta corta: Rama del aorta abdominal a nivel T12\n\nRespuesta larga: Origina tres ramas principales: gástrica izquierda, esplénica y hepática común, que irrigan los órganos del abdomen superior.',
+                        edited: true
+                    },
+                    {
+                        id: 71,
+                        front: 'Arteria mesentérica superior',
+                        back: 'Respuesta corta: Rama de la aorta a nivel de L1\n\nRespuesta larga: Irriga intestino delgado (excepto parte proximal del duodeno), ciego, colon ascendente y 2/3 derechos del transverso.',
+                        edited: true
+                    },
+                    {
+                        id: 72,
+                        front: 'Arteria mesentérica inferior',
+                        back: 'Respuesta corta: Rama de la aorta a nivel de L3\n\nRespuesta larga: Irriga el tercio izquierdo del colon transverso, descendente, sigmoide y recto superior.',
+                        edited: true
+                    },
+                    {
+                        id: 73,
+                        front: 'Vena porta hepática',
+                        back: 'Respuesta corta: Fusión de venas mesentérica superior y esplénica\n\nRespuesta larga: Lleva sangre venosa rica en nutrientes desde las vísceras al hígado. Se forma detrás del cuello del páncreas.',
+                        edited: true
+                    },
+                    {
+                        id: 74,
+                        front: 'Circulación portal sistémica',
+                        back: 'Respuesta corta: Anastomosis entre porta y cava\n\nRespuesta larga: Se produce en esófago, recto y pared abdominal. Importante clínicamente en hipertensión portal.',
+                        edited: true
+                    },
+                    {
+                        id: 75,
+                        front: 'Ligamento hepatoduodenal',
+                        back: 'Respuesta corta: Borde libre del epiplón menor\n\nRespuesta larga: Contiene la tríada portal: vena porta, arteria hepática propia y conducto colédoco; su compresión detiene el flujo hepático (maniobra de Pringle).',
+                        edited: true
+                    },
+                    {
+                        id: 76,
+                        front: 'Ligamento hepatogástrico',
+                        back: 'Respuesta corta: Une hígado y curvatura menor del estómago\n\nRespuesta larga: Parte del epiplón menor; contiene ramas de la arteria gástrica izquierda y venas gástricas.',
+                        edited: true
+                    },
+                    {
+                        id: 77,
+                        front: 'Plexo solar',
+                        back: 'Respuesta corta: Plexo celíaco simpático y parasimpático\n\nRespuesta larga: Red de nervios alrededor del tronco celíaco que distribuye fibras autonómicas hacia el hígado, estómago, bazo y páncreas.',
+                        edited: true
+                    },
+                    {
+                        id: 78,
+                        front: 'Inervación parasimpática abdominal',
+                        back: 'Respuesta corta: Nervio vago (proximal) y esplácnicos pélvicos (distal)\n\nRespuesta larga: El nervio vago actúa sobre vísceras supramesentéricas; los esplácnicos pélvicos sobre el colon descendente y órganos pélvicos.',
+                        edited: true
+                    },
+                    {
+                        id: 79,
+                        front: 'Inervación simpática abdominal',
+                        back: 'Respuesta corta: Nervios esplácnicos torácicos y lumbares\n\nRespuesta larga: Fibras preganglionares que llegan a los ganglios celíacos, mesentéricos y aórticos, inhibiendo la motilidad intestinal y vasodilatación.',
+                        edited: true
+                    },
+                    {
+                        id: 80,
+                        front: 'Cisterna del quilo',
+                        back: 'Respuesta corta: Dilatación del conducto torácico\n\nRespuesta larga: Se ubica anterior a las vértebras L1–L2 y recibe linfa intestinal y lumbar antes de ascender al tórax.',
+                        edited: true
+                    },
+                    {
+                        id: 81,
+                        front: 'Aorta abdominal',
+                        back: 'Respuesta corta: Desde T12 hasta L4\n\nRespuesta larga: Da ramas viscerales (celíaca, mesentéricas, renales, gonadales) y parietales (lumbares, frénicas). Termina bifurcándose en las ilíacas comunes.',
+                        edited: true
+                    },
+                    {
+                        id: 82,
+                        front: 'Bifurcación de la aorta abdominal',
+                        back: 'Respuesta corta: A nivel de L4\n\nRespuesta larga: La aorta se divide en las arterias ilíacas comunes derecha e izquierda; el punto está ligeramente por debajo del ombligo. (relación topográfica importante en cirugía vascular)',
+                        edited: true
+                    },
+                    {
+                        id: 83,
+                        front: 'Arterias ilíacas comunes',
+                        back: 'Respuesta corta: Derivan de la aorta abdominal\n\nRespuesta larga: Cada una se divide en arteria ilíaca interna (para pelvis) y externa (que continúa como femoral en el muslo).',
+                        edited: true
+                    },
+                    {
+                        id: 84,
+                        front: 'Arteria ilíaca externa',
+                        back: 'Respuesta corta: Pasa bajo el ligamento inguinal\n\nRespuesta larga: Se transforma en la arteria femoral al entrar al muslo; da ramas epigástrica inferior y circunfleja ilíaca profunda para la pared abdominal.',
+                        edited: true
+                    },
+                    {
+                        id: 85,
+                        front: 'Arteria epigástrica superior',
+                        back: 'Respuesta corta: Rama terminal de la torácica interna\n\nRespuesta larga: Irriga la parte superior del recto abdominal y anastomosa con la epigástrica inferior dentro de la vaina del recto.',
+                        edited: true
+                    },
+                    {
+                        id: 86,
+                        front: 'Arteria epigástrica inferior',
+                        back: 'Respuesta corta: Rama de la ilíaca externa\n\nRespuesta larga: Irriga la pared abdominal inferior; se anastomosa con la epigástrica superior. Su trayecto marca el límite lateral de las hernias directas e indirectas.',
+                        edited: true
+                    },
+                    {
+                        id: 87,
+                        front: 'Venas epigástricas',
+                        back: 'Respuesta corta: Paralelas a las arterias epigástricas\n\nRespuesta larga: Drenan en las venas torácica interna y femoral; participan en anastomosis porto-sistémicas.',
+                        edited: true
+                    },
+                    {
+                        id: 88,
+                        front: 'Hernias umbilicales',
+                        back: 'Respuesta corta: Protrusión a través del ombligo\n\nRespuesta larga: Frecuentes en recién nacidos por debilidad de la línea alba; en adultos pueden deberse a obesidad o ascitis.',
+                        edited: true
+                    },
+                    {
+                        id: 89,
+                        front: 'Hernias epigástricas',
+                        back: 'Respuesta corta: A través de la línea alba supraumbilical\n\nRespuesta larga: Pequeñas y a menudo con grasa preperitoneal; se ubican entre el xifoides y el ombligo.',
+                        edited: true
+                    },
+                    {
+                        id: 90,
+                        front: 'Hernias femorales',
+                        back: 'Respuesta corta: Debajo del ligamento inguinal\n\nRespuesta larga: Más frecuentes en mujeres; el saco herniario pasa a través del anillo femoral, medial a la vena femoral, con riesgo de estrangulación.',
+                        edited: true
+                    },
+                    {
+                        id: 91,
+                        front: 'Fascia transversalis',
+                        back: 'Respuesta corta: Capa profunda de la pared abdominal\n\nRespuesta larga: Tapiza internamente los músculos y contribuye a la formación del conducto inguinal y del saco de las hernias.',
+                        edited: true
+                    },
+                    {
+                        id: 92,
+                        front: 'Fascia toracolumbar',
+                        back: 'Respuesta corta: Envuelve músculos posteriores del abdomen\n\nRespuesta larga: Capa aponeurótica que rodea al cuadrado lumbar y psoas, proporcionando inserción a los músculos oblicuos y transverso.',
+                        edited: true
+                    },
+                    {
+                        id: 93,
+                        front: 'Espacio extraperitoneal',
+                        back: 'Respuesta corta: Entre peritoneo y fascia transversalis\n\nRespuesta larga: Contiene grasa y estructuras vasculares; permite expansión sin comprometer la cavidad peritoneal.',
+                        edited: true
+                    },
+                    {
+                        id: 94,
+                        front: 'Espacio retroperitoneal',
+                        back: 'Respuesta corta: Detrás del peritoneo parietal\n\nRespuesta larga: Alberga órganos como riñones, glándulas suprarrenales, uréteres, páncreas (excepto cola), duodeno (excepto bulbo) y colon ascendente y descendente.',
+                        edited: true
+                    },
+                    {
+                        id: 95,
+                        front: 'Órganos retroperitoneales primarios',
+                        back: 'Respuesta corta: Riñones, suprarrenales, uréteres, aorta, cava\n\nRespuesta larga: Se desarrollan y permanecen detrás del peritoneo durante la embriogénesis.',
+                        edited: true
+                    },
+                    {
+                        id: 96,
+                        front: 'Órganos retroperitoneales secundarios',
+                        back: 'Respuesta corta: Duodeno (excepto bulbo), páncreas (excepto cola), colon asc. y desc.\n\nRespuesta larga: Inicialmente intraperitoneales, se fijan posteriormente a la pared abdominal durante el desarrollo.',
+                        edited: true
+                    },
+                    {
+                        id: 97,
+                        front: 'Cavidad peritoneal',
+                        back: 'Respuesta corta: Espacio virtual entre peritoneo parietal y visceral\n\nRespuesta larga: Contiene líquido peritoneal que lubrica el movimiento de las vísceras. En el hombre está cerrada; en la mujer comunica con el exterior por las trompas uterinas.',
+                        edited: true
+                    },
+                    {
+                        id: 98,
+                        front: 'Recesos peritoneales',
+                        back: 'Respuesta corta: Espacios entre pliegues del peritoneo\n\nRespuesta larga: Incluyen los subfrénicos (entre diafragma e hígado) y el hepatorrenal (de Morison). Pueden acumular líquido o pus.',
+                        edited: true
+                    },
+                    {
+                        id: 99,
+                        front: 'Receso hepatorrenal (de Morison)',
+                        back: 'Respuesta corta: Entre hígado y riñón derecho\n\nRespuesta larga: Punto más declive del espacio peritoneal en decúbito dorsal; acumula líquido libre en ascitis o hemoperitoneo.',
+                        edited: true
+                    },
+                    {
+                        id: 100,
+                        front: 'Receso subfrénico derecho',
+                        back: 'Respuesta corta: Entre diafragma y lóbulo derecho del hígado\n\nRespuesta larga: Separa el hígado del diafragma; puede ser sitio de abscesos subfrénicos.',
+                        edited: true
+                    },
+                    {
+                        id: 101,
+                        front: 'Receso subfrénico izquierdo',
+                        back: 'Respuesta corta: Entre diafragma, hígado izquierdo y estómago\n\nRespuesta larga: Comunica con la bolsa omental; también puede acumular colecciones.',
+                        edited: true
+                    },
+                    {
+                        id: 102,
+                        front: 'Ligamento coronario del hígado',
+                        back: 'Respuesta corta: Fija hígado al diafragma\n\nRespuesta larga: Peritoneo reflejado que delimita el área desnuda del hígado; forma los ligamentos triangulares derecho e izquierdo.',
+                        edited: true
+                    },
+                    {
+                        id: 103,
+                        front: 'Ligamentos triangulares del hígado',
+                        back: 'Respuesta corta: Extremos del coronario\n\nRespuesta larga: Repliegues peritoneales que refuerzan la sujeción del hígado al diafragma.',
+                        edited: true
+                    },
+                    {
+                        id: 104,
+                        front: 'Vena cava inferior (VCI)',
+                        back: 'Respuesta corta: A la derecha de la aorta\n\nRespuesta larga: Recoge sangre de las ilíacas comunes, lumbares, renales, hepáticas y frénicas inferiores antes de atravesar el diafragma a nivel de T8.',
+                        edited: true
+                    },
+                    {
+                        id: 105,
+                        front: 'Venas hepáticas',
+                        back: 'Respuesta corta: Tres principales (der., media, izq.)\n\nRespuesta larga: Drenan la sangre del hígado hacia la VCI justo antes de que esta atraviese el diafragma.',
+                        edited: true
+                    },
+                    {
+                        id: 106,
+                        front: 'Venas renales',
+                        back: 'Respuesta corta: Drenan los riñones hacia la VCI\n\nRespuesta larga: La vena renal izquierda es más larga y pasa delante de la aorta; recibe la vena suprarrenal y gonadal izquierdas.',
+                        edited: true
+                    },
+                    {
+                        id: 107,
+                        front: 'Arterias renales',
+                        back: 'Respuesta corta: Ramas de la aorta a nivel de L1–L2\n\nRespuesta larga: Irrigan los riñones; la derecha es más larga y pasa por detrás de la VCI; se dividen antes de entrar en el hilio renal.',
+                        edited: true
+                    },
+                    {
+                        id: 108,
+                        front: 'Glándulas suprarrenales',
+                        back: 'Respuesta corta: Encima de cada riñón\n\nRespuesta larga: Glándulas endocrinas retroperitoneales; la derecha es piramidal y la izquierda semilunar; irrigadas por arterias suprarrenales superiores, medias e inferiores.',
+                        edited: true
+                    },
+                    {
+                        id: 109,
+                        front: 'Ureteres',
+                        back: 'Respuesta corta: Conducen la orina de los riñones a la vejiga\n\nRespuesta larga: Tubos musculares retroperitoneales que descienden sobre el psoas y cruzan las arterias ilíacas. Poseen tres estrechamientos clínicos: unión pieloureteral, cruce ilíaco y entrada vesical.',
+                        edited: true
+                    },
+                    {
+                        id: 110,
+                        front: 'Diafragma: inserciones',
+                        back: 'Respuesta corta: Xifoides, costillas 6–12, cuerpos vertebrales L1–L3\n\nRespuesta larga: Su porción lumbar se origina en los pilares derecho e izquierdo; las fibras convergen en el centro tendinoso.',
+                        edited: true
+                    },
+                    {
+                        id: 111,
+                        front: 'Diafragma: hiatos',
+                        back: 'Respuesta corta: Aórtico (T12), esofágico (T10), de la cava (T8)\n\nRespuesta larga: El hiato aórtico transmite la aorta y el conducto torácico; el esofágico, el esófago y nervios vagos; el de la cava, la VCI y ramas frénicas.',
+                        edited: true
+                    },
+                    {
+                        id: 112,
+                        front: 'Irrigación del diafragma',
+                        back: 'Respuesta corta: Arterias frénicas superiores e inferiores\n\nRespuesta larga: Ramas de la aorta y torácica interna; las venas homónimas drenan en las cavas superior e inferior.',
+                        edited: true
+                    },
+                    {
+                        id: 113,
+                        front: 'Inervación del diafragma',
+                        back: 'Respuesta corta: Nervio frénico (C3–C5)\n\nRespuesta larga: Inerva motoramente el diafragma; la sensibilidad periférica procede de nervios intercostales.',
+                        edited: true
+                    },
+                    {
+                        id: 114,
+                        front: 'Relaciones del diafragma',
+                        back: 'Respuesta corta: Hígado, estómago, bazo, riñones, glándulas suprarrenales\n\nRespuesta larga: Separa cavidades torácica y abdominal; sus cúpulas son asimétricas (derecha más alta por el hígado).',
+                        edited: true
+                    },
+                    {
+                        id: 115,
+                        front: 'Espacio subhepático',
+                        back: 'Respuesta corta: Entre hígado y estómago/duodeno\n\nRespuesta larga: Incluye el receso de Morison; sitio de acumulación de líquido en posición supina.',
+                        edited: true
+                    },
+                    {
+                        id: 116,
+                        front: 'Espacio perihepático',
+                        back: 'Respuesta corta: Rodea el hígado\n\nRespuesta larga: Comprende los recesos subfrénicos y subhepáticos, importantes en patología abdominal aguda.',
+                        edited: true
+                    },
+                    {
+                        id: 117,
+                        front: 'Conducto torácico',
+                        back: 'Respuesta corta: Principal vaso linfático del cuerpo\n\nRespuesta larga: Inicia en la cisterna del quilo y asciende por el mediastino posterior, drenando en el ángulo venoso izquierdo.',
+                        edited: true
+                    },
+                    {
+                        id: 118,
+                        front: 'Conducto linfático derecho',
+                        back: 'Respuesta corta: Drena cabeza y hemitórax derecho\n\nRespuesta larga: Conduce la linfa al ángulo venoso derecho; complementa al conducto torácico.',
+                        edited: true
+                    },
+                    {
+                        id: 119,
+                        front: 'Plexo mesentérico superior',
+                        back: 'Respuesta corta: Plexo autónomo asociado a la AMS\n\nRespuesta larga: Contiene fibras simpáticas posganglionares y parasimpáticas vagales; regula la motilidad y secreción del intestino delgado y colon proximal.',
+                        edited: true
+                    },
+                    {
+                        id: 120,
+                        front: 'Plexo mesentérico inferior',
+                        back: 'Respuesta corta: Plexo asociado a la AMI\n\nRespuesta larga: Inerva colon distal y recto; se continúa con los plexos hipogástricos.',
+                        edited: true
+                    },
+                    {
+                        id: 121,
+                        front: 'Plexos hipogástricos',
+                        back: 'Respuesta corta: Red nerviosa pélvica autónoma\n\nRespuesta larga: Conecta los plexos mesentéricos con los nervios pélvicos; regula funciones viscerales del colon distal, vejiga y órganos sexuales internos.',
+                        edited: true
+                    },
+                    {
+                        id: 122,
+                        front: 'Triángulo de Hesselbach',
+                        back: 'Respuesta corta: Límite de hernias inguinales directas\n\nRespuesta larga: Delimitado por el borde lateral del recto, vasos epigástricos inferiores y ligamento inguinal; zona de debilidad de la pared abdominal.',
+                        edited: true
+                    },
+                    {
+                        id: 123,
+                        front: 'Línea alba',
+                        back: 'Respuesta corta: Unión de aponeurosis de músculos anchos del abdomen\n\nRespuesta larga: Línea fibrosa media que se extiende desde el proceso xifoides al pubis; sitio común de incisiones quirúrgicas por su escasa vascularización.',
+                        edited: true
+                    },
+                    {
+                        id: 124,
+                        front: 'Línea semilunar (Spigelio)',
+                        back: 'Respuesta corta: Límite lateral del músculo recto abdominal\n\nRespuesta larga: Formada por la unión de las aponeurosis del oblicuo y transverso; puede ser sitio de hernias de Spigelio.',
+                        edited: true
+                    },
+                    {
+                        id: 125,
+                        front: 'Músculo recto abdominal',
+                        back: 'Respuesta corta: Flexiona el tronco\n\nRespuesta larga: Músculo par situado dentro de la vaina del recto; presenta intersecciones tendinosas; inervado por T7–T12.',
+                        edited: true
+                    },
+                    {
+                        id: 126,
+                        front: 'Vaina del recto',
+                        back: 'Respuesta corta: Envoltura aponeurótica del recto abdominal\n\nRespuesta larga: Formada por las aponeurosis de OE, OI y TA. Por encima del arco de Douglas, las aponeurosis rodean al recto; por debajo, solo la anterior lo cubre.',
+                        edited: true
+                    },
+                    {
+                        id: 127,
+                        front: 'Línea arqueada (de Douglas)',
+                        back: 'Respuesta corta: Límite inferior de la vaina posterior del recto\n\nRespuesta larga: A nivel de un punto intermedio entre el ombligo y la sínfisis púbica; bajo ella, el recto está cubierto solo por fascia transversalis.',
+                        edited: true
+                    },
+                    {
+                        id: 128,
+                        front: 'Ligamento inguinal',
+                        back: 'Respuesta corta: EIAS → Tubérculo del pubis\n\nRespuesta larga: Engrosamiento inferior de la aponeurosis del oblicuo externo; forma el límite inferior del conducto inguinal y la pared anterior del canal femoral.',
+                        edited: true
+                    },
+                    {
+                        id: 129,
+                        front: 'Ligamento lacunar (de Gimbernat)',
+                        back: 'Respuesta corta: Extensión medial del ligamento inguinal\n\nRespuesta larga: Une el ligamento inguinal al pecten del pubis; forma parte del anillo femoral.',
+                        edited: true
+                    },
+                    {
+                        id: 130,
+                        front: 'Ligamento pectíneo (de Cooper)',
+                        back: 'Respuesta corta: Refuerzo periostal del pecten del pubis\n\nRespuesta larga: Sirve de anclaje para reparaciones quirúrgicas de hernias y refuerza la pared posterior del canal femoral.',
+                        edited: true
+                    },
+                    {
+                        id: 131,
+                        front: 'Triángulo femoral',
+                        back: 'Respuesta corta: EIAS, ligamento inguinal, aductor largo\n\nRespuesta larga: Contiene de lateral a medial: nervio femoral, arteria femoral, vena femoral y conducto femoral.',
+                        edited: true
+                    },
+                    {
+                        id: 132,
+                        front: 'Conducto femoral',
+                        back: 'Respuesta corta: Espacio medial de la vaina femoral\n\nRespuesta larga: Permite la expansión de la vena femoral; sitio de paso de hernias femorales.',
+                        edited: true
+                    },
+                    {
+                        id: 133,
+                        front: 'Fascia endoabdominal',
+                        back: 'Respuesta corta: Capa profunda de la pared abdominal\n\nRespuesta larga: Revestimiento de la cara interna de los músculos; se especializa como fascia transversalis y fascia ilíaca.',
+                        edited: true
+                    },
+                    {
+                        id: 134,
+                        front: 'Fascia ilíaca',
+                        back: 'Respuesta corta: Recubre al músculo ilíaco\n\nRespuesta larga: Se fusiona medialmente con la fascia del psoas y forma parte de la vaina del psoas.',
+                        edited: true
+                    },
+                    {
+                        id: 135,
+                        front: 'Fascia del psoas',
+                        back: 'Respuesta corta: Envuelve al músculo psoas mayor\n\nRespuesta larga: Se fusiona superiormente con la fascia diafragmática y lateralmente con la fascia transversalis.',
+                        edited: true
+                    },
+                    {
+                        id: 136,
+                        front: 'Nervio subcostal (T12)',
+                        back: 'Respuesta corta: Bajo la 12ª costilla\n\nRespuesta larga: Inerva músculo oblicuo externo, piel de la pared abdominal inferior y glúteo superior.',
+                        edited: true
+                    },
+                    {
+                        id: 137,
+                        front: 'Nervio iliohipogástrico (L1)',
+                        back: 'Respuesta corta: Pared abdominal inferior y glúteo\n\nRespuesta larga: Sale entre psoas y cuadrado lumbar; inerva la piel suprapúbica y glútea.',
+                        edited: true
+                    },
+                    {
+                        id: 138,
+                        front: 'Nervio ilioinguinal (L1)',
+                        back: 'Respuesta corta: Atraviesa el conducto inguinal\n\nRespuesta larga: Acompaña al cordón espermático; da ramas sensitivas al escroto/labios mayores y a la cara medial del muslo.',
+                        edited: true
+                    },
+                    {
+                        id: 139,
+                        front: 'Nervio genitofemoral (L1–L2)',
+                        back: 'Respuesta corta: Ramas genital y femoral\n\nRespuesta larga: La rama genital entra al conducto inguinal (cremáster); la femoral pasa por debajo del ligamento inguinal.',
+                        edited: true
+                    },
+                    {
+                        id: 140,
+                        front: 'Nervio cutáneo lateral del muslo (L2–L3)',
+                        back: 'Respuesta corta: Sensitivo del muslo lateral\n\nRespuesta larga: Pasa por debajo del ligamento inguinal cerca de la EIAS; su atrapamiento causa meralgia parestésica.',
+                        edited: true
+                    },
+                    {
+                        id: 141,
+                        front: 'Nervio femoral (L2–L4)',
+                        back: 'Respuesta corta: Principal nervio del compartimento anterior del muslo\n\nRespuesta larga: Desciende entre psoas e ilíaco; da ramas motoras al cuádriceps y sensitivas al muslo anterior.',
+                        edited: true
+                    },
+                    {
+                        id: 142,
+                        front: 'Nervio obturador (L2–L4)',
+                        back: 'Respuesta corta: Inerva el compartimento medial del muslo\n\nRespuesta larga: Atraviesa el agujero obturador junto a la arteria obturatriz; motor para los aductores y sensitivo para cara medial del muslo.',
+                        edited: true
+                    },
+                    {
+                        id: 143,
+                        front: 'Raíz del mesenterio',
+                        back: 'Respuesta corta: Línea oblicua desde flexura duodenoyeyunal a fosa iliaca derecha\n\nRespuesta larga: Mide 15–20 cm y fija el intestino delgado a la pared posterior; cruza grandes vasos y uréter derecho.',
+                        edited: true
+                    },
+                    {
+                        id: 144,
+                        front: 'Fosas paracólicas',
+                        back: 'Respuesta corta: Surcos laterales del colon ascendente y descendente\n\nRespuesta larga: Conducen líquido peritoneal entre pelvis y cavidad subfrénica; importantes vías de diseminación peritoneal.',
+                        edited: true
+                    },
+                    {
+                        id: 145,
+                        front: 'Fosa paracólica derecha',
+                        back: 'Respuesta corta: Entre colon ascendente y pared abdominal\n\nRespuesta larga: Comunica libremente pelvis y subfrénico derecho, facilitando la extensión de infecciones.',
+                        edited: true
+                    },
+                    {
+                        id: 146,
+                        front: 'Fosa paracólica izquierda',
+                        back: 'Respuesta corta: Parcialmente obstruida por el ligamento frenocólico\n\nRespuesta larga: Su comunicación con el receso subfrénico izquierdo es más limitada.',
+                        edited: true
+                    },
+                    {
+                        id: 147,
+                        front: 'Recesos duodenales',
+                        back: 'Respuesta corta: Pliegues peritoneales cercanos a flexura duodenoyeyunal\n\nRespuesta larga: Pueden formar pequeños espacios donde se desarrollan hernias internas.',
+                        edited: true
+                    },
+                    {
+                        id: 148,
+                        front: 'Receso ileocecal',
+                        back: 'Respuesta corta: Espacio peritoneal alrededor de la unión ileocecal\n\nRespuesta larga: Formado por los pliegues vascular y cecal; también sitio de hernias internas raras.',
+                        edited: true
+                    },
+                    {
+                        id: 149,
+                        front: 'Unión gastroesofágica',
+                        back: 'Respuesta corta: Entre esófago y cardias del estómago\n\nRespuesta larga: Controlada por el esfínter esofágico inferior; su incompetencia causa reflujo gastroesofágico.',
+                        edited: true
+                    },
+                    {
+                        id: 150,
+                        front: 'Esfínter pilórico',
+                        back: 'Respuesta corta: Regula vaciamiento gástrico\n\nRespuesta larga: Engrosamiento de la capa circular del músculo liso que separa el estómago del duodeno.',
+                        edited: true
+                    },
+                    {
+                        id: 151,
+                        front: 'Curvatura mayor del estómago',
+                        back: 'Respuesta corta: Borde lateral convexo del estómago\n\nRespuesta larga: Proporciona inserción al epiplón mayor; irrigada por las arterias gastroepiploicas.',
+                        edited: true
+                    },
+                    {
+                        id: 152,
+                        front: 'Curvatura menor del estómago',
+                        back: 'Respuesta corta: Borde medial del estómago\n\nRespuesta larga: Inserción del epiplón menor; irrigada por las arterias gástricas izquierda y derecha.',
+                        edited: true
+                    },
+                    {
+                        id: 153,
+                        front: 'Cardias gástrico',
+                        back: 'Respuesta corta: Zona de unión esófago-estómago\n\nRespuesta larga: Contiene fibras circulares que actúan como esfínter funcional; previene el reflujo.',
+                        edited: true
+                    },
+                    {
+                        id: 154,
+                        front: 'Fundus gástrico',
+                        back: 'Respuesta corta: Porción superior del estómago\n\nRespuesta larga: Situada por encima del cardias; contiene gas y se relaciona con la cúpula diafragmática izquierda.',
+                        edited: true
+                    },
+                    {
+                        id: 155,
+                        front: 'Cuerpo del estómago',
+                        back: 'Respuesta corta: Porción principal\n\nRespuesta larga: Produce ácido y enzimas digestivas; sus glándulas secretan jugo gástrico.',
+                        edited: true
+                    },
+                    {
+                        id: 156,
+                        front: 'Antro pilórico',
+                        back: 'Respuesta corta: Porción distal del estómago\n\nRespuesta larga: Mezcla los alimentos con secreciones gástricas; regula el paso hacia el píloro.',
+                        edited: true
+                    },
+                    {
+                        id: 157,
+                        front: 'Duodeno superior (bulbo)',
+                        back: 'Respuesta corta: Porción inicial del duodeno\n\nRespuesta larga: Relacionada con el cuello de la vesícula biliar; sitio común de úlceras duodenales.',
+                        edited: true
+                    },
+                    {
+                        id: 158,
+                        front: 'Duodeno descendente',
+                        back: 'Respuesta corta: Contiene papilas mayor y menor\n\nRespuesta larga: Recibe la bilis y el jugo pancreático; forma parte de la "C" duodenal alrededor del páncreas.',
+                        edited: true
+                    },
+                    {
+                        id: 159,
+                        front: 'Duodeno horizontal',
+                        back: 'Respuesta corta: Cruza la aorta y la VCI\n\nRespuesta larga: Relacionado con la AMS y VMS; su compresión puede producir síndrome de la arteria mesentérica superior.',
+                        edited: true
+                    },
+                    {
+                        id: 160,
+                        front: 'Duodeno ascendente',
+                        back: 'Respuesta corta: Termina en la flexura duodenoyeyunal\n\nRespuesta larga: Unido al diafragma por el músculo de Treitz; fija la transición hacia el yeyuno.',
+                        edited: true
+                    },
+                    {
+                        id: 161,
+                        front: 'Yeyuno',
+                        back: 'Respuesta corta: 2/5 proximales del intestino delgado\n\nRespuesta larga: Presenta mucosa más gruesa, vasa recta largas y pocas arcadas; principal sitio de absorción.',
+                        edited: true
+                    },
+                    {
+                        id: 162,
+                        front: 'Íleon',
+                        back: 'Respuesta corta: 3/5 distales del intestino delgado\n\nRespuesta larga: Mucosa más delgada, arcadas múltiples, vasa recta cortas; contiene placas de Peyer (tejido linfoide).',
+                        edited: true
+                    },
+                    {
+                        id: 163,
+                        front: 'Válvula ileocecal',
+                        back: 'Respuesta corta: Regula el paso al colon\n\nRespuesta larga: Pliegues mucosos entre íleon y ciego que evitan el reflujo del contenido colónico.',
+                        edited: true
+                    },
+                    {
+                        id: 164,
+                        front: 'Ciego',
+                        back: 'Respuesta corta: Primera porción del colon\n\nRespuesta larga: Situado en la fosa iliaca derecha, intraperitoneal. Recibe el íleon por la válvula ileocecal y da origen al apéndice vermiforme.',
+                        edited: true
+                    },
+                    {
+                        id: 165,
+                        front: 'Apéndice vermiforme',
+                        back: 'Respuesta corta: Tubo estrecho linfoide del ciego\n\nRespuesta larga: Longitud media de 8–10 cm. Su base se localiza en el punto de McBurney. Función inmunológica; irrigado por la arteria apendicular.',
+                        edited: true
+                    },
+                    {
+                        id: 166,
+                        front: 'Colon ascendente',
+                        back: 'Respuesta corta: Retroperitoneal derecho\n\nRespuesta larga: Desde el ciego hasta la flexura hepática. En contacto con la pared posterior y el riñón derecho.',
+                        edited: true
+                    },
+                    {
+                        id: 167,
+                        front: 'Flexura hepática',
+                        back: 'Respuesta corta: Unión ascendente–transverso\n\nRespuesta larga: Situada debajo del lóbulo derecho del hígado; menos aguda que la esplénica.',
+                        edited: true
+                    },
+                    {
+                        id: 168,
+                        front: 'Colon transverso',
+                        back: 'Respuesta corta: Intraperitoneal y móvil\n\nRespuesta larga: Suspendido por el mesocolon transverso; se extiende de la flexura hepática a la esplénica. Irrigado por ramas de las arterias mesentéricas superior e inferior.',
+                        edited: true
+                    },
+                    {
+                        id: 169,
+                        front: 'Flexura esplénica',
+                        back: 'Respuesta corta: Unión transverso–descendente\n\nRespuesta larga: En contacto con el bazo y el diafragma; sujeta por el ligamento frenocólico.',
+                        edited: true
+                    },
+                    {
+                        id: 170,
+                        front: 'Colon descendente',
+                        back: 'Respuesta corta: Retroperitoneal izquierdo\n\nRespuesta larga: Desde la flexura esplénica hasta la fosa iliaca izquierda; cubierto por peritoneo en su cara anterior.',
+                        edited: true
+                    },
+                    {
+                        id: 171,
+                        front: 'Colon sigmoide',
+                        back: 'Respuesta corta: Intraperitoneal, móvil\n\nRespuesta larga: En fosa iliaca izquierda; se une al recto a nivel de S3 mediante el mesosigmoide; susceptible de torsiones.',
+                        edited: true
+                    },
+                    {
+                        id: 172,
+                        front: 'Irrigación del colon derecho',
+                        back: 'Respuesta corta: Arteria mesentérica superior\n\nRespuesta larga: A través de las arterias ileocólica, cólica derecha y cólica media.',
+                        edited: true
+                    },
+                    {
+                        id: 173,
+                        front: 'Irrigación del colon izquierdo',
+                        back: 'Respuesta corta: Arteria mesentérica inferior\n\nRespuesta larga: A través de las arterias cólica izquierda, sigmoideas y rectal superior.',
+                        edited: true
+                    },
+                    {
+                        id: 174,
+                        front: 'Vena mesentérica superior',
+                        back: 'Respuesta corta: Drena intestino delgado y colon derecho\n\nRespuesta larga: Se une a la vena esplénica detrás del cuello pancreático para formar la porta hepática.',
+                        edited: true
+                    },
+                    {
+                        id: 175,
+                        front: 'Vena mesentérica inferior',
+                        back: 'Respuesta corta: Drena colon izquierdo\n\nRespuesta larga: Desemboca en la vena esplénica; recoge sangre del colon descendente, sigmoide y recto superior.',
+                        edited: true
+                    },
+                    {
+                        id: 176,
+                        front: 'Vena esplénica',
+                        back: 'Respuesta corta: Drena el bazo y parte del páncreas\n\nRespuesta larga: Recorre el borde superior del páncreas y se une a la mesentérica superior para formar la vena porta.',
+                        edited: true
+                    },
+                    {
+                        id: 177,
+                        front: 'Anastomosis porto-sistémicas',
+                        back: 'Respuesta corta: Conexiones entre sistemas porta y cava\n\nRespuesta larga: En esófago, recto y pared abdominal; se dilatan en hipertensión portal produciendo várices o hemorroides.',
+                        edited: true
+                    },
+                    {
+                        id: 178,
+                        front: 'Várices esofágicas',
+                        back: 'Respuesta corta: Dilatación venosa por hipertensión portal\n\nRespuesta larga: En anastomosis entre vena gástrica izquierda (porta) y venas esofágicas (sistémicas); riesgo de hemorragia grave.',
+                        edited: true
+                    },
+                    {
+                        id: 179,
+                        front: 'Hemorroides',
+                        back: 'Respuesta corta: Dilataciones venosas rectales\n\nRespuesta larga: Internas (arriba de la línea pectínea, porta) o externas (debajo, sistémicas); reflejan hipertensión portal o aumento de presión venosa local.',
+                        edited: true
+                    },
+                    {
+                        id: 180,
+                        front: 'Ascitis',
+                        back: 'Respuesta corta: Acumulación de líquido en cavidad peritoneal\n\nRespuesta larga: Puede deberse a cirrosis, insuficiencia cardíaca o carcinomatosis. Se detecta en el receso de Morison o fondos de saco.',
+                        edited: true
+                    },
+                    {
+                        id: 181,
+                        front: 'Peritonitis',
+                        back: 'Respuesta corta: Inflamación del peritoneo\n\nRespuesta larga: Provocada por perforación visceral o infección; produce dolor abdominal difuso y contractura muscular.',
+                        edited: true
+                    },
+                    {
+                        id: 182,
+                        front: 'Lavado peritoneal diagnóstico',
+                        back: 'Respuesta corta: Detección de sangre o contenido intestinal en cavidad\n\nRespuesta larga: Procedimiento de urgencia ante traumatismos abdominales para identificar lesiones viscerales.',
+                        edited: true
+                    },
+                    {
+                        id: 183,
+                        front: 'Apéndice retrocecal',
+                        back: 'Respuesta corta: Posición posterior al ciego\n\nRespuesta larga: Es la localización más común del apéndice; puede dificultar el diagnóstico de apendicitis por síntomas atípicos.',
+                        edited: true
+                    },
+                    {
+                        id: 184,
+                        front: 'Punto de McBurney',
+                        back: 'Respuesta corta: Localización de base del apéndice\n\nRespuesta larga: En la unión del tercio externo y medio de la línea que une la EIAS derecha con el ombligo; sitio de máxima sensibilidad en apendicitis.',
+                        edited: true
+                    },
+                    {
+                        id: 185,
+                        front: 'Signo de Blumberg',
+                        back: 'Respuesta corta: Dolor a la descompresión brusca\n\nRespuesta larga: Indica irritación peritoneal, presente en apendicitis y peritonitis generalizadas.',
+                        edited: true
+                    },
+                    {
+                        id: 186,
+                        front: 'Signo de Murphy',
+                        back: 'Respuesta corta: Dolor al inspirar con palpación del hipocondrio derecho\n\nRespuesta larga: Sugiere colecistitis aguda; el paciente interrumpe la inspiración por el dolor.',
+                        edited: true
+                    },
+                    {
+                        id: 187,
+                        front: 'Triángulo de Calot',
+                        back: 'Respuesta corta: Entre conducto cístico, hepático común y borde hepático\n\nRespuesta larga: Contiene la arteria cística; referencia quirúrgica en colecistectomía.',
+                        edited: true
+                    },
+                    {
+                        id: 188,
+                        front: 'Ampolla de Vater',
+                        back: 'Respuesta corta: Unión colédoco–pancreático\n\nRespuesta larga: Desemboca en la papila mayor del duodeno; controlada por el esfínter de Oddi.',
+                        edited: true
+                    },
+                    {
+                        id: 189,
+                        front: 'Conducto pancreático principal (de Wirsung)',
+                        back: 'Respuesta corta: Drena jugo pancreático a la papila mayor\n\nRespuesta larga: Recorre el páncreas longitudinalmente y se une al colédoco antes de entrar al duodeno.',
+                        edited: true
+                    },
+                    {
+                        id: 190,
+                        front: 'Conducto pancreático accesorio (de Santorini)',
+                        back: 'Respuesta corta: Puede drenar en la papila menor\n\nRespuesta larga: Variante anatómica que proporciona vía adicional para la secreción pancreática.',
+                        edited: true
+                    },
+                    {
+                        id: 191,
+                        front: 'Bazo: funciones',
+                        back: 'Respuesta corta: Hematopoyética, inmunológica y de filtración\n\nRespuesta larga: Destruye eritrocitos viejos, produce linfocitos y almacena plaquetas.',
+                        edited: true
+                    },
+                    {
+                        id: 192,
+                        front: 'Bazo: cápsula y pulpas',
+                        back: 'Respuesta corta: Pulpas roja y blanca\n\nRespuesta larga: La cápsula fibrosa se proyecta en trabéculas; la pulpa roja filtra sangre y la blanca contiene folículos linfáticos.',
+                        edited: true
+                    },
+                    {
+                        id: 193,
+                        front: 'Esplenectomía',
+                        back: 'Respuesta corta: Extirpación quirúrgica del bazo\n\nRespuesta larga: Indicada en rupturas o enfermedades hematológicas; aumenta riesgo de infecciones por bacterias encapsuladas.',
+                        edited: true
+                    },
+                    {
+                        id: 194,
+                        front: 'Riñones: ubicación',
+                        back: 'Respuesta corta: Retroperitoneales, T12–L3\n\nRespuesta larga: El derecho está más bajo por el hígado; rodeados por cápsula fibrosa, grasa perirrenal y fascia renal.',
+                        edited: true
+                    },
+                    {
+                        id: 195,
+                        front: 'Hilio renal',
+                        back: 'Respuesta corta: Entrada de vasos, nervios y uréter\n\nRespuesta larga: Disposición anteroposterior: vena renal, arteria renal, pelvis renal.',
+                        edited: true
+                    },
+                    {
+                        id: 196,
+                        front: 'Pelvis renal',
+                        back: 'Respuesta corta: Expansión proximal del uréter\n\nRespuesta larga: Recoge orina de los cálices mayores y menores; localizada dentro del seno renal.',
+                        edited: true
+                    },
+                    {
+                        id: 197,
+                        front: 'Cálices renales',
+                        back: 'Respuesta corta: Menores y mayores\n\nRespuesta larga: Los menores reciben la orina de las papilas renales; se unen para formar los mayores y finalmente la pelvis renal.',
+                        edited: true
+                    },
+                    {
+                        id: 198,
+                        front: 'Arterias segmentarias renales',
+                        back: 'Respuesta corta: Ramas terminales de la arteria renal\n\nRespuesta larga: Cinco segmentos funcionales sin anastomosis: apical, superior, medio, inferior y posterior.',
+                        edited: true
+                    },
+                    {
+                        id: 199,
+                        front: 'Zona de Brodel',
+                        back: 'Respuesta corta: Línea avascular entre segmentos renal anterior y posterior\n\nRespuesta larga: Importante en cirugía renal para acceder sin dañar grandes vasos.',
+                        edited: true
+                    },
+                    {
+                        id: 200,
+                        front: 'Glándulas suprarrenales: corteza',
+                        back: 'Respuesta corta: Tres zonas: glomerular, fasciculada, reticular\n\nRespuesta larga: Secretan mineralocorticoides (aldosterona), glucocorticoides (cortisol) y andrógenos.',
+                        edited: true
+                    },
+                    {
+                        id: 201,
+                        front: 'Glándulas suprarrenales: médula',
+                        back: 'Respuesta corta: Células cromafines secretan adrenalina y noradrenalina\n\nRespuesta larga: Inervadas por fibras simpáticas preganglionares; responden al estrés agudo.',
+                        edited: true
+                    },
+                    {
+                        id: 202,
+                        front: 'Riñón: relaciones posteriores',
+                        back: 'Respuesta corta: Diafragma, psoas, cuadrado lumbar, transverso del abdomen\n\nRespuesta larga: Separados de estos músculos por la fascia renal y la grasa pararrenal.',
+                        edited: true
+                    },
+                    {
+                        id: 203,
+                        front: 'Fascia renal',
+                        back: 'Respuesta corta: Encierra riñón y glándula suprarrenal\n\nRespuesta larga: Formada por láminas anterior (de Gerota) y posterior (de Zuckerkandl); se fusionan lateralmente.',
+                        edited: true
+                    },
+                    {
+                        id: 204,
+                        front: 'Ureteres: estrechamientos fisiológicos',
+                        back: 'Respuesta corta: Unión pieloureteral, cruce ilíaco, entrada vesical\n\nRespuesta larga: Lugares donde se impactan cálculos; visibles en estudios radiológicos.',
+                        edited: true
+                    },
+                    {
+                        id: 205,
+                        front: 'Pielonefritis',
+                        back: 'Respuesta corta: Infección del parénquima renal\n\nRespuesta larga: Causa fiebre, dolor lumbar y disuria; generalmente por ascenso de bacterias desde la vejiga.',
+                        edited: true
+                    },
+                    {
+                        id: 206,
+                        front: 'Cálculos renales',
+                        back: 'Respuesta corta: Concreciones minerales en vías urinarias\n\nRespuesta larga: Provocan cólico nefrítico al migrar por el uréter; se visualizan en los puntos de estrechamiento.',
+                        edited: true
+                    },
+                    {
+                        id: 207,
+                        front: 'Aneurisma de aorta abdominal',
+                        back: 'Respuesta corta: Dilatación aórtica infra-renal\n\nRespuesta larga: Riesgo de ruptura con hemorragia retroperitoneal; se palpa masa pulsátil en epigastrio.',
+                        edited: true
+                    },
+                    {
+                        id: 208,
+                        front: 'Paracentesis abdominal',
+                        back: 'Respuesta corta: Punción para extraer líquido peritoneal\n\nRespuesta larga: Se realiza en línea media infraumbilical o flanco lateral; usada para diagnóstico o alivio de ascitis.',
+                        edited: true
+                    },
+                    {
+                        id: 209,
+                        front: 'Línea de Spiegel',
+                        back: 'Respuesta corta: Sitio de hernia espigeliana\n\nRespuesta larga: Zona de transición entre músculo transverso y aponeurosis; hernias raras pero posibles en la pared lateral del abdomen.',
+                        edited: true
+                    },
+                    {
+                        id: 210,
+                        front: 'Cuadrante superior derecho: contenido',
+                        back: 'Respuesta corta: Hígado, vesícula, duodeno, cabeza del páncreas\n\nRespuesta larga: Además incluye flexura cólica derecha, parte del colon transverso y riñón derecho.',
+                        edited: true
+                    },
+                    {
+                        id: 211,
+                        front: 'Cuadrante superior izquierdo: contenido',
+                        back: 'Respuesta corta: Estómago, bazo, cola del páncreas, riñón izquierdo\n\nRespuesta larga: También flexura cólica izquierda, parte del colon transverso y porción del hígado.',
+                        edited: true
+                    },
+                    {
+                        id: 212,
+                        front: 'Cuadrante inferior derecho: contenido',
+                        back: 'Respuesta corta: Ciego, apéndice, asas del íleon\n\nRespuesta larga: También uréter derecho, ovario o testículo derecho y estructuras pélvicas adyacentes.',
+                        edited: true
+                    },
+                    {
+                        id: 213,
+                        front: 'Cuadrante inferior izquierdo: contenido',
+                        back: 'Respuesta corta: Colon sigmoide y descendente\n\nRespuesta larga: Incluye asas del intestino delgado, uréter izquierdo y órganos pélvicos izquierdos.',
+                        edited: true
+                    }
+                ];
+                
+                // Agregar las tarjetas predefinidas
+                flashcards = [...predefinedCards];
+                
+                // Completar con tarjetas vacías hasta 250
+                for (let i = 214; i <= 250; i++) {
+                    flashcards.push({
+                        id: i,
+                        front: '',
+                        back: '',
+                        edited: false
+                    });
+                }
+            }
+            // Inicializar filteredCards solo con tarjetas que tienen contenido
+            filteredCards = flashcards.filter(card => card.edited || card.front.trim() !== '' || card.back.trim() !== '');
+            renderCards();
+            updateStats();
+            updateStudyCard();
+        }
+
+        // Alternar entre modo grid y estudio
+        function toggleMode() {
+            isStudyMode = !isStudyMode;
+            const gridMode = document.getElementById('grid-mode');
+            const studyMode = document.getElementById('study-mode');
+            const toggleBtn = document.querySelector('.mode-toggle');
+
+            if (isStudyMode) {
+                gridMode.classList.add('hidden');
+                studyMode.classList.add('active');
+                toggleBtn.textContent = '📋 Modo Grid';
+                updateStudyCard();
+            } else {
+                gridMode.classList.remove('hidden');
+                studyMode.classList.remove('active');
+                toggleBtn.textContent = '📖 Modo Estudio';
+            }
+        }
+
+        // Actualizar la tarjeta en modo estudio
+        function updateStudyCard() {
+            if (!isStudyMode) return;
+
+            const currentCard = flashcards[currentCardIndex];
+            const studyCard = document.getElementById('study-card');
+            
+            // Resetear flip
+            studyCard.classList.remove('flipped');
+            
+            // Actualizar contenido
+            document.getElementById('study-card-number').textContent = `#${currentCard.id}`;
+            document.getElementById('study-card-number-back').textContent = `#${currentCard.id}`;
+            document.getElementById('study-front-content').value = currentCard.front;
+            document.getElementById('study-back-content').value = currentCard.back;
+            
+            // Actualizar contador
+            document.getElementById('card-counter').textContent = `${currentCardIndex + 1} / 250`;
+            
+            // Actualizar botones de navegación
+            document.getElementById('prev-btn').disabled = currentCardIndex === 0;
+            document.getElementById('next-btn').disabled = currentCardIndex === 249;
+
+            // Agregar event listeners para edición
+            document.getElementById('study-front-content').oninput = function() {
+                updateCard(currentCard.id, 'front', this.value);
+            };
+            
+            document.getElementById('study-back-content').oninput = function() {
+                updateCard(currentCard.id, 'back', this.value);
+            };
+        }
+
+        // Navegación en modo estudio
+        function nextCard() {
+            if (currentCardIndex < 249) {
+                currentCardIndex++;
+                updateStudyCard();
+            }
+        }
+
+        function previousCard() {
+            if (currentCardIndex > 0) {
+                currentCardIndex--;
+                updateStudyCard();
+            }
+        }
+
+        function goToFirst() {
+            currentCardIndex = 0;
+            updateStudyCard();
+        }
+
+        function goToLast() {
+            currentCardIndex = 249;
+            updateStudyCard();
+        }
+
+        function goToRandom() {
+            currentCardIndex = Math.floor(Math.random() * 250);
+            updateStudyCard();
+        }
+
+        // Voltear tarjeta en modo estudio
+        document.addEventListener('DOMContentLoaded', function() {
+            const studyCard = document.getElementById('study-card');
+            studyCard.addEventListener('click', function(e) {
+                if (e.target.tagName !== 'TEXTAREA') {
+                    this.classList.toggle('flipped');
+                }
+            });
+        });
+
+        // Navegación con teclado
+        document.addEventListener('keydown', function(e) {
+            if (isStudyMode) {
+                if (e.key === 'ArrowRight' || e.key === ' ') {
+                    e.preventDefault();
+                    nextCard();
+                } else if (e.key === 'ArrowLeft') {
+                    e.preventDefault();
+                    previousCard();
+                } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    document.getElementById('study-card').classList.toggle('flipped');
+                }
+            }
+        });
+
+        // Renderizar las tarjetas en modo grid
+        function renderCards() {
+            const grid = document.getElementById('flashcards-grid');
+            grid.innerHTML = '';
+
+            // Solo mostrar tarjetas que han sido editadas o tienen contenido
+            const cardsToShow = filteredCards.filter(card => card.edited || card.front.trim() !== '' || card.back.trim() !== '');
+
+            cardsToShow.forEach(card => {
+                const cardElement = document.createElement('div');
+                cardElement.className = 'flashcard';
+                cardElement.innerHTML = `
+                    <div class="card-inner">
+                        <div class="card-front">
+                            <div class="card-number">#${card.id}</div>
+                            <textarea 
+                                class="card-content" 
+                                placeholder="Haz clic para escribir la pregunta..."
+                                oninput="updateCard(${card.id}, 'front', this.value)"
+                                onclick="event.stopPropagation()"
+                            >${card.front}</textarea>
+                            <div class="flip-indicator">Frente</div>
+                        </div>
+                        <div class="card-back">
+                            <div class="card-number">#${card.id}</div>
+                            <textarea 
+                                class="card-content" 
+                                placeholder="Haz clic para escribir la respuesta..."
+                                oninput="updateCard(${card.id}, 'back', this.value)"
+                                onclick="event.stopPropagation()"
+                            >${card.back}</textarea>
+                            <div class="flip-indicator">Reverso</div>
+                        </div>
+                    </div>
+                `;
+
+                cardElement.addEventListener('click', (e) => {
+                    if (e.target.tagName !== 'TEXTAREA') {
+                        cardElement.classList.toggle('flipped');
+                    }
+                });
+
+                grid.appendChild(cardElement);
+            });
+        }
+
+        // Actualizar contenido de una tarjeta
+        function updateCard(id, side, value) {
+            const card = flashcards.find(c => c.id === id);
+            if (card) {
+                card[side] = value;
+                card.edited = card.front.trim() !== '' || card.back.trim() !== '';
+                saveToLocalStorage();
+                updateStats();
+            }
+        }
+
+        // Buscar tarjetas
+        function searchCards(query) {
+            // Solo buscar entre las tarjetas que tienen contenido
+            const cardsWithContent = flashcards.filter(card => card.edited || card.front.trim() !== '' || card.back.trim() !== '');
+            
+            if (query.trim() === '') {
+                filteredCards = [...cardsWithContent];
+            } else {
+                const searchTerm = query.toLowerCase();
+                filteredCards = cardsWithContent.filter(card => 
+                    card.front.toLowerCase().includes(searchTerm) || 
+                    card.back.toLowerCase().includes(searchTerm) ||
+                    card.id.toString().includes(searchTerm)
+                );
+            }
+            renderCards();
+        }
+
+        // Actualizar estadísticas
+        function updateStats() {
+            const visibleCount = flashcards.filter(card => card.edited || card.front.trim() !== '' || card.back.trim() !== '').length;
+            const emptySlots = 250 - visibleCount;
+
+            document.getElementById('visible-cards').textContent = visibleCount;
+            document.getElementById('total-cards').textContent = '250';
+            document.getElementById('empty-slots').textContent = emptySlots;
+        }
+
+        // Guardar en localStorage
+        function saveToLocalStorage() {
+            localStorage.setItem('flashcards-data', JSON.stringify(flashcards));
+        }
+
+        // Reiniciar todas las tarjetas
+        function resetAllCards() {
+            const confirmReset = document.createElement('div');
+            confirmReset.style.cssText = `
+                position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+                background: rgba(0,0,0,0.5); display: flex; align-items: center;
+                justify-content: center; z-index: 1000;
+            `;
+            confirmReset.innerHTML = `
+                <div style="background: white; padding: 30px; border-radius: 15px; text-align: center; max-width: 400px;">
+                    <h3 style="margin-top: 0; color: #333;">⚠️ Confirmar Reinicio</h3>
+                    <p style="color: #666; margin: 20px 0;">¿Estás seguro de que quieres borrar todas las tarjetas? Esta acción no se puede deshacer.</p>
+                    <div style="display: flex; gap: 15px; justify-content: center;">
+                        <button onclick="this.parentElement.parentElement.parentElement.remove()" 
+                                style="padding: 10px 20px; border: 2px solid #ddd; background: white; border-radius: 8px; cursor: pointer;">
+                            Cancelar
+                        </button>
+                        <button onclick="confirmReset()" 
+                                style="padding: 10px 20px; border: 2px solid #ff4757; background: #ff4757; color: white; border-radius: 8px; cursor: pointer;">
+                            Sí, Reiniciar
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(confirmReset);
+        }
+
+        function confirmReset() {
+            flashcards = [];
+            for (let i = 1; i <= 250; i++) {
+                flashcards.push({
+                    id: i,
+                    front: '',
+                    back: '',
+                    edited: false
+                });
+            }
+            filteredCards = flashcards.filter(card => card.edited || card.front.trim() !== '' || card.back.trim() !== '');
+            currentCardIndex = 0;
+            saveToLocalStorage();
+            renderCards();
+            updateStats();
+            updateStudyCard();
+            document.querySelector('[style*="position: fixed"]').remove();
+        }
+
+        // Exportar datos
+        function exportData() {
+            const dataStr = JSON.stringify(flashcards, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'mis-flashcards.json';
+            link.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // Importar datos
+        function importData() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            input.onchange = function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        try {
+                            const importedData = JSON.parse(e.target.result);
+                            if (Array.isArray(importedData) && importedData.length <= 250) {
+                                flashcards = importedData;
+                                // Asegurar que tenemos exactamente 250 tarjetas
+                                while (flashcards.length < 250) {
+                                    flashcards.push({
+                                        id: flashcards.length + 1,
+                                        front: '',
+                                        back: '',
+                                        edited: false
+                                    });
+                                }
+                                filteredCards = flashcards.filter(card => card.edited || card.front.trim() !== '' || card.back.trim() !== '');
+                                currentCardIndex = 0;
+                                saveToLocalStorage();
+                                renderCards();
+                                updateStats();
+                                updateStudyCard();
+                            }
+                        } catch (error) {
+                            console.error('Error al importar:', error);
+                        }
+                    };
+                    reader.readAsText(file);
+                }
+            };
+            input.click();
+        }
+
+        // Inicializar la aplicación
+        initializeCards();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'98f4652964c47831',t:'MTc2MDU4NDU2Mi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
